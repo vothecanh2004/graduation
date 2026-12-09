@@ -10,9 +10,6 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
-    <!-- Tone.js cho nhạc nền piano du dương không cần link âm thanh ngoài -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
-
     <style>
         :root {
             --bg-paper: #f9f5f6;
@@ -867,74 +864,40 @@
             });
 
             /* =====================================================
-               4. NHẠC NỀN PIANO NHẸ NHÀNG BẰNG TONE.JS
+               4. NHẠC NỀN TỪ FILE ÂM THANH TRONG MÁY
             ===================================================== */
             const musicBtn = document.getElementById('music-toggle');
             const iconOff = document.getElementById('icon-sound-off');
             const iconOn = document.getElementById('icon-sound-on');
 
-            let isPlaying = false;
-            let synth = null;
-            let melodyLoop = null;
+            // Đặt tên file nhạc cho khớp với file bạn copy vào thư mục "My graduation"
+            // Ví dụ file tên "nhac-nen.mp3" thì để nguyên như dưới đây.
+            const MUSIC_FILE = 'media.m4a';
 
-            async function toggleMusic() {
-                try {
-                    if (!isPlaying) {
-                        await Tone.start();
+            const bgMusic = new Audio(MUSIC_FILE);
+            bgMusic.loop = true;      // phát lặp lại
+            bgMusic.volume = 0.6;     // âm lượng 0.0 - 1.0
 
-                        if (!synth) {
-                            // Tạo tiếng đàn piano/harp mềm mại
-                            synth = new Tone.PolySynth(Tone.Synth, {
-                                oscillator: { type: 'sine' },
-                                envelope: {
-                                    attack: 0.08,
-                                    decay: 0.4,
-                                    sustain: 0.35,
-                                    release: 1.8
-                                },
-                                volume: -14
-                            }).toDestination();
+            function updateMusicUI(playing) {
+                if (playing) {
+                    iconOff.classList.add('hidden');
+                    iconOn.classList.remove('hidden');
+                    musicBtn.classList.add('music-playing');
+                } else {
+                    iconOn.classList.add('hidden');
+                    iconOff.classList.remove('hidden');
+                    musicBtn.classList.remove('music-playing');
+                }
+            }
 
-                            const reverb = new Tone.Reverb({ decay: 3.2, wet: 0.45 }).toDestination();
-                            synth.connect(reverb);
-
-                            // Giai điệu Canon / Kỷ niệm tốt nghiệp nhẹ nhàng (C Major)
-                            const notes = [
-                                'E4', 'G4', 'C5', 'E5',
-                                'D4', 'G4', 'B4', 'D5',
-                                'C4', 'E4', 'A4', 'C5',
-                                'B3', 'E4', 'G4', 'B4',
-                                'A3', 'C4', 'F4', 'A4',
-                                'G3', 'C4', 'E4', 'G4',
-                                'A3', 'D4', 'F4', 'A4',
-                                'G3', 'B3', 'D4', 'G4'
-                            ];
-
-                            let step = 0;
-                            melodyLoop = new Tone.Loop((time) => {
-                                const note = notes[step % notes.length];
-                                synth.triggerAttackRelease(note, '2n', time);
-                                step++;
-                            }, '4n');
-                        }
-
-                        Tone.Transport.bpm.value = 76;
-                        melodyLoop.start(0);
-                        Tone.Transport.start();
-
-                        isPlaying = true;
-                        iconOff.classList.add('hidden');
-                        iconOn.classList.remove('hidden');
-                        musicBtn.classList.add('music-playing');
-                    } else {
-                        Tone.Transport.pause();
-                        isPlaying = false;
-                        iconOn.classList.add('hidden');
-                        iconOff.classList.remove('hidden');
-                        musicBtn.classList.remove('music-playing');
-                    }
-                } catch (error) {
-                    console.error('Không thể khởi tạo âm thanh:', error);
+            function toggleMusic() {
+                if (bgMusic.paused) {
+                    bgMusic.play()
+                        .then(() => updateMusicUI(true))
+                        .catch((error) => console.error('Không thể phát nhạc:', error));
+                } else {
+                    bgMusic.pause();
+                    updateMusicUI(false);
                 }
             }
 
